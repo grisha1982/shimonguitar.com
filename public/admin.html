@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>אזור אישי – גיטרות שמעון</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&amp;family=Heebo:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1A0F0A;color:#F5E9DA;font-family:Heebo,system-ui,sans-serif;font-size:17px;line-height:1.5}
+a{color:#E0A043}
+.wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #3D281C;padding-bottom:16px;margin-bottom:28px}
+h1{font-family:Rubik,Heebo,sans-serif;font-weight:400;font-size:clamp(30px,5vw,42px);margin:0;line-height:1.1}
+h2{font-family:Rubik,Heebo,sans-serif;font-weight:400;font-size:28px;margin:36px 0 14px}
+.sub{color:#C9B6A3;font-size:15px}
+.box{background:#26170F;border:1px solid #3D281C;border-radius:4px;padding:26px;max-width:520px;margin:40px auto;text-align:center}
+.btn{background:#E0A043;color:#1A0F0A;border:0;font:inherit;font-weight:700;padding:14px 26px;border-radius:999px;cursor:pointer;font-size:18px}
+.btn.ghost{background:transparent;color:#F5E9DA;border:1.5px solid #7A4A22;font-size:15px;padding:9px 16px}
+.btn:disabled{opacity:.6;cursor:wait}
+input{font:inherit;width:100%;padding:12px 14px;margin:8px 0 14px;background:#140B07;border:1px solid #4A2C1C;border-radius:10px;color:#F5E9DA}
+label{display:block;text-align:right;font-weight:700;margin-top:6px}
+.msg{min-height:24px;margin-top:14px;color:#E0A043}
+.err{color:#F0A08C}
+.periods{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.card{background:#26170F;border:1px solid #3D281C;border-radius:4px;padding:18px}
+.card .t{color:#E0A043;font-weight:700;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #33201A}
+.row:last-child{border-bottom:0}
+.row b{font-family:Rubik,Heebo,sans-serif;font-size:24px;font-weight:400;color:#F5E9DA;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 8px;border-bottom:1px solid #3D281C;text-align:center}
+th{color:#E0A043;font-weight:700}
+td:first-child,th:first-child{text-align:right}
+.zero td{color:#6E675A}
+.dl{padding:5px 0}
+.dl .top{display:flex;justify-content:space-between;gap:8px}
+.dl .top span:last-child{white-space:nowrap;color:#D8C3AB}
+#dims{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.dl .b{height:5px;background:#E0A043;border-radius:3px;margin-top:4px;opacity:.85}
+.empty{color:#9E9483;font-size:15px}
+.note{color:#9E9483;font-size:14px;margin-top:20px}
+.btn.danger{background:#A8331A;color:#F5E9DA}
+.resetbox{margin-top:28px;border-top:1px solid #3D281C;padding-top:18px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><a href="/" style="font-size:15px;text-decoration:none">→ חזרה לאתר</a><h1>אזור אישי</h1><div class="sub">אתר הגיטרות · כניסות ולחיצות</div></div>
+  <div id="topbtns" class="hidden"><button class="btn ghost" id="addDevice" type="button">הוספת מכשיר</button> <button class="btn ghost" id="logout" type="button">יציאה</button></div>
+</header>
+
+<div id="loading" class="box">טוען…</div>
+
+<div id="login" class="box hidden">
+  <div id="fpPart">
+    <p style="margin:0 0 18px">כניסה עם טביעת האצבע או זיהוי הפנים של המכשיר.</p>
+    <button class="btn" id="loginBtn" type="button">כניסה עם טביעת אצבע</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+  <form id="pwPart" class="hidden" style="margin-top:8px">
+    <p class="sub" id="pwOr" style="margin:6px 0 4px">או כניסה עם סיסמה, מכל מכשיר</p>
+    <label for="pw">סיסמה</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn ghost" id="pwBtn" type="submit" style="font-size:17px;padding:12px 22px">כניסה עם סיסמה</button>
+    <div class="msg" id="pwMsg"></div>
+  </form>
+  <p id="toSetup" class="hidden" style="margin:18px 0 0;font-size:15px"><a href="#" id="toSetupLink">רישום טביעת אצבע במכשיר הזה</a></p>
+</div>
+
+<div id="setup" class="box hidden">
+  <p style="margin:0 0 6px;font-weight:700" id="setupTitle">רישום טביעת אצבע בפעם הראשונה</p>
+  <p class="sub" style="margin:0 0 14px">הקוד הוא הקוד שהגדרת בקלאודפלר בשם SETUP_CODE.</p>
+  <form id="setupForm">
+    <label for="code">קוד הגדרה</label>
+    <input id="code" type="password" autocomplete="off" required>
+    <label for="devName">שם המכשיר</label>
+    <input id="devName" type="text" maxlength="40" placeholder="למשל: הטלפון של גרישה">
+    <button class="btn" id="setupBtn" type="submit">רישום טביעת אצבע במכשיר הזה</button>
+  </form>
+  <div class="msg" id="setupMsg"></div>
+</div>
+
+<div id="closed" class="box hidden">
+  <p style="margin:0">עוד לא נרשמה טביעת אצבע, והרישום סגור. כדי לפתוח אותו מוסיפים בקלאודפלר משתנה סודי בשם SETUP_CODE.</p>
+</div>
+
+<div id="dash" class="hidden">
+  <div class="periods" id="periods"></div>
+  <h2>פרטים על הכניסות</h2>
+  <p class="sub" style="margin:-6px 0 14px">30 הימים האחרונים, לפי מבקרים. המיקום משוער לפי הרשת, ובטלפון סלולרי הוא לפעמים עיר אחרת.</p>
+  <div class="periods" id="dims"></div>
+  <h2>14 הימים האחרונים</h2>
+  <div style="overflow-x:auto"><table id="days"><thead><tr><th>תאריך</th><th>מבקרים</th><th>צפיות</th><th>לחיצות על הטלפון</th><th>לחיצות על וואטסאפ</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">מבקרים: אנשים שונים ביום (כל מכשיר נספר פעם אחת ביום). צפיות: כל פתיחה של האתר. לחיצה על הטלפון או על וואטסאפ סופרת את הלחיצה, גם אם בסוף לא התקשרו או לא שלחו. כניסות שלך מהמכשיר הזה לא נספרות.</p>
+  <div class="resetbox">
+    <button class="btn ghost" id="resetBtn" type="button">איפוס מונה הכניסות</button>
+    <div id="resetAsk" class="hidden">
+      <p style="margin:0 0 12px;font-weight:700">בטוח שאתה רוצה לאפס? כל הכניסות, הצפיות והלחיצות יימחקו, ואי אפשר יהיה לשחזר אותן.</p>
+      <button class="btn danger" id="resetYes" type="button" style="font-size:16px;padding:10px 18px">כן, לאפס</button>
+      <button class="btn ghost" id="resetNo" type="button">ביטול</button>
+    </div>
+    <div class="msg" id="resetMsg"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) { ['loading', 'login', 'setup', 'closed', 'dash'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); $('topbtns').classList.toggle('hidden', id !== 'dash'); }
+  function b64uToBuf(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a.buffer; }
+  function bufToB64u(b) { var a = new Uint8Array(b), s = ''; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function api(path, body) {
+    return fetch(path, body === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+  }
+  function say(id, text, bad) { var m = $(id); m.textContent = text; m.classList.toggle('err', !!bad); }
+  var supported = !!(window.PublicKeyCredential && navigator.credentials);
+  var state = {};
+
+  function start() {
+    show('loading');
+    api('/api/auth/status').then(function (s) {
+      state = s;
+      if (s.loggedIn) return dashboard();
+      if (s.hasCreds || s.passwordOpen) {
+        $('fpPart').classList.toggle('hidden', !s.hasCreds);
+        $('pwPart').classList.toggle('hidden', !s.passwordOpen);
+        $('pwOr').textContent = s.hasCreds ? 'או כניסה עם סיסמה, מכל מכשיר' : 'כניסה עם סיסמה';
+        $('toSetup').classList.toggle('hidden', !s.setupOpen);
+        show('login');
+        if (s.hasCreds && !supported) say('loginMsg', 'הדפדפן הזה לא תומך בכניסה עם טביעת אצבע.', true);
+        return;
+      }
+      if (s.setupOpen) { $('setupTitle').textContent = 'רישום טביעת אצבע בפעם הראשונה'; show('setup'); return; }
+      show('closed');
+    }).catch(function () { say('loginMsg', 'אין חיבור לשרת. נסה שוב בעוד רגע.', true); show('login'); });
+  }
+
+  $('loginBtn').onclick = function () {
+    var btn = this; btn.disabled = true; say('loginMsg', '');
+    api('/api/auth/login/options', {}).then(function (o) {
+      if (!o.publicKey) throw new Error('options');
+      var pk = o.publicKey;
+      pk.challenge = b64uToBuf(pk.challenge);
+      pk.allowCredentials = (pk.allowCredentials || []).map(function (c) { return { type: c.type, id: b64uToBuf(c.id) }; });
+      return navigator.credentials.get({ publicKey: pk }).then(function (cred) {
+        return api('/api/auth/login/verify', {
+          challengeId: o.challengeId, id: cred.id,
+          clientDataJSON: bufToB64u(cred.response.clientDataJSON),
+          authenticatorData: bufToB64u(cred.response.authenticatorData),
+          signature: bufToB64u(cred.response.signature)
+        });
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'login');
+      dashboard();
+    }).catch(function (e) {
+      say('loginMsg', e && e.name === 'NotAllowedError' ? 'הכניסה בוטלה. אפשר לנסות שוב.' : 'הכניסה לא הצליחה. נסה שוב.', true);
+    }).then(function () { btn.disabled = false; });
+  };
+
+  $('setupForm').onsubmit = function (ev) {
+    ev.preventDefault();
+    if (!supported) { say('setupMsg', 'הדפדפן הזה לא תומך בטביעת אצבע.', true); return; }
+    var btn = $('setupBtn'); btn.disabled = true; say('setupMsg', '');
+    var code = $('code').value, name = $('devName').value || 'מכשיר';
+    api('/api/auth/register/options', { code: code }).then(function (o) {
+      if (o._status === 403) throw new Error('code');
+      var pk = o.publicKey;
+      pk.challenge = b64uToBuf(pk.challenge);
+      pk.user.id = b64uToBuf(pk.user.id);
+      pk.excludeCredentials = (pk.excludeCredentials || []).map(function (c) { return { type: c.type, id: b64uToBuf(c.id) }; });
+      return navigator.credentials.create({ publicKey: pk }).then(function (cred) {
+        return api('/api/auth/register/verify', {
+          code: code, name: name, challengeId: o.challengeId, id: cred.id,
+          clientDataJSON: bufToB64u(cred.response.clientDataJSON),
+          attestationObject: bufToB64u(cred.response.attestationObject)
+        });
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.error || 'register');
+      $('code').value = '';
+      dashboard();
+    }).catch(function (e) {
+      var t = e && e.message === 'code' ? 'הקוד לא נכון.' : (e && e.name === 'InvalidStateError' ? 'המכשיר הזה כבר רשום.' : (e && e.name === 'NotAllowedError' ? 'הרישום בוטל. אפשר לנסות שוב.' : 'הרישום לא הצליח. נסה שוב.'));
+      say('setupMsg', t, true);
+    }).then(function () { btn.disabled = false; });
+  };
+
+  $('pwPart').onsubmit = function (ev) {
+    ev.preventDefault();
+    var btn = $('pwBtn'); btn.disabled = true; say('pwMsg', '');
+    api('/api/auth/password', { password: $('pw').value }).then(function (r) {
+      if (r.ok) { $('pw').value = ''; dashboard(); return; }
+      if (r.error === 'locked') say('pwMsg', 'היו יותר מדי ניסיונות היום. אפשר להיכנס עם טביעת אצבע, או לנסות שוב מחר.', true);
+      else say('pwMsg', 'הסיסמה לא נכונה.', true);
+    }).catch(function () { say('pwMsg', 'הכניסה לא הצליחה. נסה שוב.', true); }).then(function () { btn.disabled = false; });
+  };
+  $('toSetupLink').onclick = function (ev) { ev.preventDefault(); $('setupTitle').textContent = 'רישום טביעת אצבע במכשיר הזה'; show('setup'); };
+
+  $('logout').onclick = function () { api('/api/auth/logout', {}).then(start); };
+  $('resetBtn').onclick = function () { $('resetBtn').classList.add('hidden'); $('resetAsk').classList.remove('hidden'); say('resetMsg', ''); };
+  $('resetNo').onclick = function () { $('resetAsk').classList.add('hidden'); $('resetBtn').classList.remove('hidden'); };
+  $('resetYes').onclick = function () {
+    var btn = $('resetYes'); btn.disabled = true;
+    api('/api/admin/reset', { confirm: 'reset' }).then(function (r) {
+      if (r._status === 401) { start(); return; }
+      if (!r.ok) throw new Error('fail');
+      $('resetAsk').classList.add('hidden'); $('resetBtn').classList.remove('hidden');
+      dashboard(); say('resetMsg', 'המונה אופס.');
+    }).catch(function () { say('resetMsg', 'האיפוס לא הצליח. נסה שוב.', true); }).then(function () { btn.disabled = false; });
+  };
+  $('addDevice').onclick = function () {
+    if (!state.setupOpen) { show('closed'); $('closed').firstElementChild.textContent = 'כדי להוסיף מכשיר, מוסיפים שוב בקלאודפלר משתנה סודי בשם SETUP_CODE.'; return; }
+    $('setupTitle').textContent = 'הוספת טביעת אצבע ממכשיר נוסף'; show('setup');
+  };
+
+  function dashboard() {
+    try { localStorage.setItem('guitar_owner', '1'); } catch (e) {}
+    api('/api/admin/stats').then(function (d) {
+      if (d._status === 401) { start(); return; }
+      state.loggedIn = true;
+      var byDay = {};
+      d.rows.forEach(function (r) { (byDay[r.day] = byDay[r.day] || {})[r.kind] = r.n; });
+      function sum(fromDay) { var o = { visitor: 0, view: 0, call: 0, whatsapp: 0 }; Object.keys(byDay).forEach(function (k) { if (k >= fromDay) Object.keys(o).forEach(function (x) { o[x] += byDay[k][x] || 0; }); }); return o; }
+      function dayBefore(n) { var t = new Date(d.today + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); }
+      var all = { visitor: 0, view: 0, call: 0, whatsapp: 0 }, first = '';
+      d.totals.forEach(function (t) { all[t.kind] = t.n; if (!first || t.first < first) first = t.first; });
+      var periods = [['היום', sum(d.today)], ['7 ימים אחרונים', sum(dayBefore(6))], ['30 ימים אחרונים', sum(dayBefore(29))], [first ? 'מאז ' + fmt(first) : 'מתחילת המדידה', all]];
+      $('periods').innerHTML = periods.map(function (p) {
+        var o = p[1];
+        return '<div class="card"><div class="t">' + p[0] + '</div>' +
+          row('מבקרים', o.visitor) + row('צפיות באתר', o.view) + row('לחיצות על הטלפון', o.call) + row('לחיצות על וואטסאפ', o.whatsapp) + '</div>';
+      }).join('');
+      var lists = dimLists(d.dims || [], byDay, dayBefore);
+      $('dims').innerHTML = lists.map(function (L) {
+        var tot = L[1].reduce(function (a, x) { return a + x[1]; }, 0), mx = L[1].reduce(function (a, x) { return Math.max(a, x[1]); }, 1);
+        var body = tot ? L[1].map(function (x) {
+          return '<div class="dl"><div class="top"><span>' + esc(x[0]) + '</span><span>' + x[1] + ' (' + Math.round(100 * x[1] / tot) + '%)</span></div><div class="b" style="width:' + Math.round(100 * x[1] / mx) + '%"></div></div>';
+        }).join('') : '<div class="empty">עוד אין נתונים</div>';
+        return '<div class="card"><div class="t">' + L[0] + '</div>' + body + '</div>';
+      }).join('');
+      var max = 1, days = [];
+      for (var i = 0; i < 14; i++) { var k = dayBefore(i); var v = byDay[k] || {}; days.push([k, v]); max = Math.max(max, v.visitor || 0); }
+      $('days').tBodies[0].innerHTML = days.map(function (x) {
+        var v = x[1];
+        var z = !(v.visitor || v.view || v.call || v.whatsapp);
+        return '<tr' + (z ? ' class="zero"' : '') + '><td>' + fmt(x[0]) + '</td><td>' + (v.visitor || 0) + '</td><td>' + (v.view || 0) + '</td><td>' + (v.call || 0) + '</td><td>' + (v.whatsapp || 0) + '</td></tr>';
+      }).join('');
+      show('dash');
+    });
+  }
+  var CITY = { 'hadera': 'חדרה', 'haifa': 'חיפה', 'netanya': 'נתניה', 'tel aviv': 'תל אביב', 'kfar saba': 'כפר סבא', 'herzliya': 'הרצליה', 'raanana': 'רעננה', "ra'anana": 'רעננה', 'petah tikva': 'פתח תקווה', 'jerusalem': 'ירושלים', 'rishon lezion': 'ראשון לציון', 'ramat gan': 'רמת גן', 'holon': 'חולון', 'pardes hanna-karkur': 'פרדס חנה-כרכור', 'pardes hanna': 'פרדס חנה', 'binyamina': 'בנימינה', 'caesarea': 'קיסריה', 'or akiva': 'אור עקיבא', 'umm al-fahm': 'אום אל-פחם', 'kafr qara': 'כפר קרע', 'hod hasharon': 'הוד השרון', 'even yehuda': 'אבן יהודה', 'kadima': 'קדימה', 'tira': 'טירה', 'tayibe': 'טייבה', 'rosh haayin': 'ראש העין', 'zikhron yaakov': 'זכרון יעקב', "zikhron ya'akov": 'זכרון יעקב', 'zichron yaakov': 'זכרון יעקב' };
+  var NAMES = { device: { phone: 'טלפון', computer: 'מחשב', tablet: 'טאבלט' }, source: { google: 'גוגל', whatsapp: 'וואטסאפ', facebook: 'פייסבוק', instagram: 'אינסטגרם', direct: 'ישירות', other: 'אתר אחר' } };
+  function dimLists(dims, byDay, dayBefore) {
+    var g = { place: {}, device: {}, source: {}, slot: {} };
+    dims.forEach(function (r) {
+      if (r.dim === 'hour') {
+        var h = Number(r.value), slot = h >= 6 && h < 12 ? 'בוקר (6 עד 12)' : h >= 12 && h < 17 ? 'צהריים (12 עד 17)' : h >= 17 && h < 22 ? 'ערב (17 עד 22)' : 'לילה (22 עד 6)';
+        g.slot[slot] = (g.slot[slot] || 0) + r.n;
+      } else if (g[r.dim]) {
+        var name = r.dim === 'place' ? (CITY[String(r.value).toLowerCase()] || r.value) : ((NAMES[r.dim] || {})[r.value] || r.value);
+        g[r.dim][name] = (g[r.dim][name] || 0) + r.n;
+      }
+    });
+    var WD = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], wd = {};
+    for (var i = 0; i < 30; i++) { var k = dayBefore(i), n = (byDay[k] || {}).visitor || 0; if (n) { var w = WD[new Date(k + 'T12:00:00Z').getUTCDay()]; wd[w] = (wd[w] || 0) + n; } }
+    function top(o, limit) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, limit || 8); }
+    return [['מאיפה בערך', top(g.place, 8)], ['איך הגיעו', top(g.source)], ['מכשיר', top(g.device)], ['מתי ביום', top(g.slot)], ['איזה יום בשבוע', WD.filter(function (w) { return wd[w]; }).map(function (w) { return [w, wd[w]]; })]];
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function row(label, n) { return '<div class="row"><span>' + label + '</span><b>' + n + '</b></div>'; }
+  function fmt(day) { var p = day.split('-'); return Number(p[2]) + '.' + Number(p[1]) + '.' + p[0]; }
+
+  start();
+})();
+</script>
+</body>
+</html>

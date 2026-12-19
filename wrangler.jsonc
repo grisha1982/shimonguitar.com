@@ -1,0 +1,9 @@
+{
+  // Shimon guitar site: the website is in ./public, /api/* (counting and the private area) runs in worker.js
+  "name": "shimon-guitar",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "shimon-guitar-db" }],
+  "observability": { "enabled": true }
+}
