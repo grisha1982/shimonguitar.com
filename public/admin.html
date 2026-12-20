@@ -44,6 +44,11 @@ td:first-child,th:first-child{text-align:right}
 .btn.danger{background:#A8331A;color:#F5E9DA}
 .resetbox{margin-top:28px;border-top:1px solid #3D281C;padding-top:18px}
 .hidden{display:none}
+.seg{display:inline-flex;border:1px solid #7A4A22;border-radius:999px;overflow:hidden;margin:0 0 16px}
+.seg button{background:transparent;color:#F5E9DA;border:0;font:inherit;font-weight:700;padding:9px 18px;cursor:pointer}
+.seg button.on{background:#E0A043;color:#1A0F0A}
+.ver{color:#C9B6A3;font-size:14px;margin-top:28px;text-align:center}
+.ver a{color:#C9B6A3}
 </style>
 </head>
 <body>
@@ -89,6 +94,7 @@ td:first-child,th:first-child{text-align:right}
 </div>
 
 <div id="dash" class="hidden">
+  <p class="sub" id="ilNote" style="margin:-4px 0 14px">מוצגות רק כניסות מישראל, לפי הרשת של המבקר. כניסות מחו"ל לא מוצגות. הספירה מישראל התחילה בגרסה 12.</p>
   <div class="periods" id="periods"></div>
   <h2>פרטים על הכניסות</h2>
   <p class="sub" style="margin:-6px 0 14px">30 הימים האחרונים, לפי מבקרים. המיקום משוער לפי הרשת, ובטלפון סלולרי הוא לפעמים עיר אחרת.</p>
@@ -106,6 +112,7 @@ td:first-child,th:first-child{text-align:right}
     <div class="msg" id="resetMsg"></div>
   </div>
 </div>
+<p class="ver"><span id="siteVer">גרסה 13 · <a href="#" id="checkUpd" style="color:#C9B6A3">בדיקת עדכון</a> <span id="updMsg" style="color:#E0A043"></span></span></p>
 </div>
 
 <script>
@@ -222,8 +229,21 @@ td:first-child,th:first-child{text-align:right}
 
   function dashboard() {
     try { localStorage.setItem('guitar_owner', '1'); } catch (e) {}
-    api('/api/admin/stats').then(function (d) {
-      if (d._status === 401) { start(); return; }
+    api('/api/admin/stats').then(function (raw) {
+      if (raw._status === 401) { start(); return; }
+      state.data = raw;
+      renderDash();
+    });
+  }
+  var filterIl = true;
+  function renderDash() {
+    var raw = state.data, il = filterIl;
+    function pick(k) { var isIl = /_il$/.test(k); return il === isIl ? k.replace(/_il$/, '') : null; }
+    var d = { today: raw.today, rows: [], totals: [], dims: [] };
+    raw.rows.forEach(function (r) { var k = pick(r.kind); if (k) d.rows.push({ day: r.day, kind: k, n: r.n }); });
+    raw.totals.forEach(function (r) { var k = pick(r.kind); if (k) d.totals.push({ kind: k, n: r.n, first: r.first }); });
+    (raw.dims || []).forEach(function (r) { var k = pick(r.dim); if (k) d.dims.push({ dim: k, value: r.value, n: r.n }); });
+    (function () {
       state.loggedIn = true;
       var byDay = {};
       d.rows.forEach(function (r) { (byDay[r.day] = byDay[r.day] || {})[r.kind] = r.n; });
@@ -253,7 +273,7 @@ td:first-child,th:first-child{text-align:right}
         return '<tr' + (z ? ' class="zero"' : '') + '><td>' + fmt(x[0]) + '</td><td>' + (v.visitor || 0) + '</td><td>' + (v.view || 0) + '</td><td>' + (v.call || 0) + '</td><td>' + (v.whatsapp || 0) + '</td></tr>';
       }).join('');
       show('dash');
-    });
+    })();
   }
   var CITY = { 'hadera': 'חדרה', 'haifa': 'חיפה', 'netanya': 'נתניה', 'tel aviv': 'תל אביב', 'kfar saba': 'כפר סבא', 'herzliya': 'הרצליה', 'raanana': 'רעננה', "ra'anana": 'רעננה', 'petah tikva': 'פתח תקווה', 'jerusalem': 'ירושלים', 'rishon lezion': 'ראשון לציון', 'ramat gan': 'רמת גן', 'holon': 'חולון', 'pardes hanna-karkur': 'פרדס חנה-כרכור', 'pardes hanna': 'פרדס חנה', 'binyamina': 'בנימינה', 'caesarea': 'קיסריה', 'or akiva': 'אור עקיבא', 'umm al-fahm': 'אום אל-פחם', 'kafr qara': 'כפר קרע', 'hod hasharon': 'הוד השרון', 'even yehuda': 'אבן יהודה', 'kadima': 'קדימה', 'tira': 'טירה', 'tayibe': 'טייבה', 'rosh haayin': 'ראש העין', 'zikhron yaakov': 'זכרון יעקב', "zikhron ya'akov": 'זכרון יעקב', 'zichron yaakov': 'זכרון יעקב' };
   var NAMES = { device: { phone: 'טלפון', computer: 'מחשב', tablet: 'טאבלט' }, source: { google: 'גוגל', whatsapp: 'וואטסאפ', facebook: 'פייסבוק', instagram: 'אינסטגרם', direct: 'ישירות', other: 'אתר אחר' } };
@@ -278,6 +298,42 @@ td:first-child,th:first-child{text-align:right}
   function fmt(day) { var p = day.split('-'); return Number(p[2]) + '.' + Number(p[1]) + '.' + p[0]; }
 
   start();
+})();
+</script>
+<script>
+(function () {
+  var V = '13';
+  var bar = null, tip = null;
+  function showNew() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;background:#26170F;color:#F5E9DA;border:1px solid #E0A043;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:16px;max-width:92vw';
+    bar.innerHTML = '<span>יש גרסה חדשה של האתר</span>';
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'רענון';
+    b.style.cssText = 'background:#E0A043;color:#1A0F0A;border:0;font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer';
+    b.onclick = function () { location.reload(); };
+    bar.appendChild(b);
+    document.body.appendChild(bar);
+  }
+  function say(text) {
+    if (!tip) return;
+    tip.textContent = text;
+    setTimeout(function () { tip.textContent = ''; }, 5000);
+  }
+  function check(manual) {
+    return fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.version && String(j.version) !== V) { showNew(); if (manual) say('נמצאה גרסה ' + j.version); }
+      else if (manual) say('האתר מעודכן');
+    }).catch(function () { if (manual) say('לא הצלחתי לבדוק עכשיו'); });
+  }
+  var link = document.getElementById('checkUpd');
+  tip = document.getElementById('updMsg');
+  if (link) link.addEventListener('click', function (e) { e.preventDefault(); check(true); });
+  setTimeout(function () { check(false); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+  setInterval(function () { if (document.visibilityState === 'visible') check(false); }, 10 * 60 * 1000);
 })();
 </script>
 </body>

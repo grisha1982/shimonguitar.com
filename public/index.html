@@ -250,7 +250,7 @@ footer{background:#140b07;color:#a8927d;font-size:15px;padding:22px 0;text-align
     </div>
   </div>
 </section>
-<footer>© שמעון שלאונסקי · סטאפ, כיוון ותיקון גיטרות · חדרה · 0544-959-653</footer>
+<footer>© שמעון שלאונסקי · סטאפ, כיוון ותיקון גיטרות · חדרה · 0544-959-653<br><span id="siteVer">גרסה 13 · <a href="#" id="checkUpd" style="color:#C9B6A3">בדיקת עדכון</a> <span id="updMsg" style="color:#E0A043"></span></span></footer>
 
 <script>
 {
@@ -341,6 +341,42 @@ lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showImg(cur+1);if(e.key
     if (h.indexOf('tel:') === 0) send(['call']);
     else if (h.indexOf('wa.me') > -1 || h.indexOf('whatsapp') > -1) send(['whatsapp']);
   }, true);
+})();
+</script>
+<script>
+(function () {
+  var V = '13';
+  var bar = null, tip = null;
+  function showNew() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;background:#26170F;color:#F5E9DA;border:1px solid #E0A043;border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:16px;max-width:92vw';
+    bar.innerHTML = '<span>יש גרסה חדשה של האתר</span>';
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'רענון';
+    b.style.cssText = 'background:#E0A043;color:#1A0F0A;border:0;font:inherit;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer';
+    b.onclick = function () { location.reload(); };
+    bar.appendChild(b);
+    document.body.appendChild(bar);
+  }
+  function say(text) {
+    if (!tip) return;
+    tip.textContent = text;
+    setTimeout(function () { tip.textContent = ''; }, 5000);
+  }
+  function check(manual) {
+    return fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.version && String(j.version) !== V) { showNew(); if (manual) say('נמצאה גרסה ' + j.version); }
+      else if (manual) say('האתר מעודכן');
+    }).catch(function () { if (manual) say('לא הצלחתי לבדוק עכשיו'); });
+  }
+  var link = document.getElementById('checkUpd');
+  tip = document.getElementById('updMsg');
+  if (link) link.addEventListener('click', function (e) { e.preventDefault(); check(true); });
+  setTimeout(function () { check(false); }, 4000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(false); });
+  setInterval(function () { if (document.visibilityState === 'visible') check(false); }, 10 * 60 * 1000);
 })();
 </script>
 </body>
